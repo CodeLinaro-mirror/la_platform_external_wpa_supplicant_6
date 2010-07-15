@@ -221,21 +221,23 @@ int wpa_supplicant_scard_init(struct wpa_supplicant *wpa_s,
 
 	wpa_printf(MSG_DEBUG, "Selected network is configured to use SIM "
 		   "(sim=%d aka=%d) - initialize PCSC", sim, aka);
-	if (sim && aka)
-		type = SCARD_TRY_BOTH;
-	else if (aka)
-		type = SCARD_USIM_ONLY;
-	else
-		type = SCARD_GSM_SIM_ONLY;
-
-	wpa_s->scard = scard_init(type);
-	if (wpa_s->scard == NULL) {
-		wpa_printf(MSG_WARNING, "Failed to initialize SIM "
-			   "(pcsc-lite)");
-		return -1;
-	}
-	wpa_sm_set_scard_ctx(wpa_s->wpa, wpa_s->scard);
-	eapol_sm_register_scard_ctx(wpa_s->eapol, wpa_s->scard);
+#ifndef SIM_AKA_QUALCOMM
+		if (sim && aka)
+			type = SCARD_TRY_BOTH;
+		else if (aka)
+			type = SCARD_USIM_ONLY;
+		else
+			type = SCARD_GSM_SIM_ONLY;
+	
+		wpa_s->scard = scard_init(type);
+		if (wpa_s->scard == NULL) {
+			wpa_printf(MSG_WARNING, "Failed to initialize SIM "
+				   "(pcsc-lite)");
+			return -1;
+		}
+		wpa_sm_set_scard_ctx(wpa_s->wpa, wpa_s->scard);
+		eapol_sm_register_scard_ctx(wpa_s->eapol, wpa_s->scard);
+#endif /*SIM_AKA_QUALCOMM*/
 #endif /* IEEE8021X_EAPOL */
 
 	return 0;
