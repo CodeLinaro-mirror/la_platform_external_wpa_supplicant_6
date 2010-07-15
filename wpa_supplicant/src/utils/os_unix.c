@@ -220,6 +220,12 @@ int os_program_init(void)
 	/* We ignore errors here since errors are normal if we
 	 * are already running as non-root.
 	 */
+#ifdef SIM_AKA_QUALCOMM
+	/* QMI library (EAP AKA/SIM support used) is using diag logs and RIL
+	 *	so permission for DIAG and RADIO group is added
+	 */
+	gid_t groups[] = { AID_INET, AID_WIFI, AID_DIAG, AID_RADIO, AID_KEYSTORE };
+#else
 	gid_t groups[] = { AID_INET, AID_WIFI, AID_KEYSTORE };
 	setgroups(sizeof(groups)/sizeof(groups[0]), groups);
 
@@ -236,6 +242,7 @@ int os_program_init(void)
 		(1 << CAP_NET_ADMIN) | (1 << CAP_NET_RAW);
 	cap.inheritable = 0;
 	capset(&header, &cap);
+#endif
 #endif
 
 	return 0;
