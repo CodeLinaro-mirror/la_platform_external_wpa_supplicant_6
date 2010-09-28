@@ -59,10 +59,6 @@ INCLUDES += $(LOCAL_PATH)/src/utils
 INCLUDES += $(LOCAL_PATH)/src/wps
 INCLUDES += external/openssl/include
 INCLUDES += frameworks/base/cmds/keystore
-ifeq ($(BOARD_HAS_QCOM_WLAN), true)
-INCLUDES += vendor/qcom/proprietary/qmi/inc
-INCLUDES += vendor/qcom/proprietary/qmi/platform
-endif
 
 OBJS = config.c
 OBJS += src/utils/common.c
@@ -416,12 +412,6 @@ CONFIG_IEEE8021X_EAPOL=y
 CONFIG_EAP_SIM_COMMON=y
 endif
 
-ifeq ($(BOARD_HAS_QCOM_WLAN), true)
-L_CFLAGS += -DSIM_AKA_QUALCOMM
-OBJS += eap_proxy.c
-CONFIG_IEEE8021X_EAPOL=y
-endif
-
 ifdef CONFIG_EAP_LEAP
 # EAP-LEAP
 ifeq ($(CONFIG_EAP_LEAP), dyn)
@@ -619,9 +609,6 @@ endif
 ifdef CONFIG_IEEE8021X_EAPOL
 # IEEE 802.1X/EAPOL state machines (e.g., for RADIUS authentication)
 L_CFLAGS += -DIEEE8021X_EAPOL
-ifeq ($(BOARD_HAS_QCOM_WLAN), true)
-L_CFLAGS += -DSIM_AKA_QUALCOMM
-endif
 OBJS += src/eapol_supp/eapol_supp_sm.c src/eap_peer/eap.c src/eap_common/eap_common.c src/eap_peer/eap_methods.c
 ifdef CONFIG_DYNAMIC_EAP_METHODS
 L_CFLAGS += -DCONFIG_DYNAMIC_EAP_METHODS
@@ -1141,9 +1128,6 @@ ifneq ($(BOARD_WPA_SUPPLICANT_PRIVATE_LIB),)
 LOCAL_STATIC_LIBRARIES += $(BOARD_WPA_SUPPLICANT_PRIVATE_LIB)
 endif
 LOCAL_SHARED_LIBRARIES := libc libcutils libcrypto libssl
-ifeq ($(BOARD_HAS_QCOM_WLAN), true)
-LOCAL_SHARED_LIBRARIES += libqmi
-endif
 LOCAL_CFLAGS := $(L_CFLAGS)
 LOCAL_SRC_FILES := $(OBJS)
 LOCAL_C_INCLUDES := $(INCLUDES)
