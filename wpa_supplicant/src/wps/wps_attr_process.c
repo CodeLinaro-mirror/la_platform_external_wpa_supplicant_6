@@ -172,21 +172,28 @@ static int wps_process_cred_network_key_idx(struct wps_credential *cred,
 
 
 static int wps_process_cred_network_key(struct wps_credential *cred,
-					const u8 *key, size_t key_len)
+                                        const u8 *key, size_t key_len)
 {
-	if (key == NULL) {
-		wpa_printf(MSG_DEBUG, "WPS: Credential did not include "
-			   "Network Key");
-		return -1;
-	}
+        if (key == NULL) {
+                wpa_printf(MSG_DEBUG, "WPS: Credential did not include "
+                           "Network Key");
+                if (cred->auth_type == WPS_AUTH_OPEN &&
+                    cred->encr_type == WPS_ENCR_NONE) {
+                        wpa_printf(MSG_DEBUG, "WPS: Workaround - Allow "
+                                   "missing mandatory Network Key attribute "
+                                   "for open network");
+                        return 0;
+                }
+                return -1;
+        }
 
-	wpa_hexdump_key(MSG_DEBUG, "WPS: Network Key", key, key_len);
-	if (key_len <= sizeof(cred->key)) {
-		os_memcpy(cred->key, key, key_len);
-		cred->key_len = key_len;
-	}
+        wpa_hexdump_key(MSG_DEBUG, "WPS: Network Key", key, key_len);
+        if (key_len <= sizeof(cred->key)) {
+                os_memcpy(cred->key, key, key_len);
+                cred->key_len = key_len;
+        }
 
-	return 0;
+        return 0;
 }
 
 
