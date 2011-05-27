@@ -2025,6 +2025,7 @@ struct wpa_supplicant * wpa_supplicant_add_iface(struct wpa_global *global,
 	global->ifaces = wpa_s;
 
 	wpa_printf(MSG_DEBUG, "Added interface %s", wpa_s->ifname);
+	property_set("wifi.wpa_supp_ready", "1");
 
 	return wpa_s;
 }
@@ -2059,6 +2060,7 @@ int wpa_supplicant_remove_iface(struct wpa_global *global,
 	}
 
 	wpa_printf(MSG_DEBUG, "Removing interface %s", wpa_s->ifname);
+	property_set("wifi.wpa_supp_ready", "0");
 
 	wpa_supplicant_deinit_iface(wpa_s);
 	os_free(wpa_s);
